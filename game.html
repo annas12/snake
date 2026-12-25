@@ -1722,7 +1722,7 @@
       94: { title: "Lakukan hubungan B4dan dengan posisi WOT, pria rebahan dan wainta diatasnya dengan posisi berhadapan.", image: "no94.png" },
       97: { title: "Lakukan Hubung4n b4dan dengan posisi doggystyle.", image: "no97.png" },
       99: { title: "", image: "no99.png" },
-      100: { title: "CR00Tkan cairan kenikmatan bersama", image: "no100.png" }
+      100: { title: "CR00Tkan cairan kenikmatan bersama", image: null }
     };
     const playerColors = ["#e53935", "#1e88e5", "#43a047", "#8e24aa", "#fb8c00", "#00897b"];
 
@@ -1911,7 +1911,13 @@
           punishmentTitle.textContent = punishmentData[4].title;
           punishmentImage.src = punishmentData[4].image;
         };
-        punishmentImage.src = data.image;
+        punishmentImage.style.display = data.image ? "" : "none";
+        if (data.image) {
+          punishmentImage.src = data.image;
+        } else {
+          punishmentImage.onerror = null;
+          punishmentImage.removeAttribute("src");
+        }
         punishmentTitle.textContent = data.title;
         punishmentModal.classList.remove("timer-focus");
         punishmentTimer.textContent = formatTimer(punishmentDurationSeconds);
