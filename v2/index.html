@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ular Tangga · Malam Berdua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#59203a,transparent 63%),#180f19;color:#fff0de;font:15px system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:14px;color-scheme:dark}
+[hidden]{display:none!important}button,select,input{font:inherit;color:inherit;border:1px solid #fff2;background:#ffffff09;border-radius:14px;padding:12px;min-height:44px}button{cursor:pointer;font-weight:600}button:hover{background-color:#ffffff19}button:active{transform:scale(.98)}button:disabled{opacity:.6;cursor:default}button.primary{background:linear-gradient(105deg,#ffdfac,#eca879);color:#361628;border:0;font-weight:750;box-shadow:0 5px 20px #ffbb7217}select,option,input{background:#291823;width:100%}
+main{width:min(100%,510px);min-width:0}header,.row,.turn{display:flex;align-items:center;justify-content:space-between;gap:8px}h1,h2{font:normal 32px Georgia,serif;margin:4px 0 10px}i,small{color:#ffc993}small{font-size:11px;letter-spacing:2px;font-weight:700;text-transform:uppercase}p{line-height:1.5;color:#e4c6d1;margin:10px 0}header button{font-size:13px}#board{position:relative;width:min(100%,62vh);margin:12px auto;aspect-ratio:1;border-radius:13px;overflow:hidden;outline:3px solid #fac190;box-shadow:0 14px 32px #12071266}#map{display:block;width:100%;height:100%}
+.pin{display:grid;place-items:center;color:white;font-size:clamp(10px,2.6vw,14px);font-weight:800;background:var(--color);border:2px solid white;border-radius:50%;text-shadow:0 1px 2px #0008;box-shadow:0 2px 5px #260b21aa}
+#board .pin{position:absolute;width:6.2%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .16s ease,top .16s ease}#board .active{outline:2px solid #402030;z-index:3}#players{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}.chip{display:flex;flex:1 0 28%;align-items:center;gap:6px;background:#fff1;border-radius:12px;padding:7px;font-size:13px;border:1px solid transparent}.chip.active{border-color:#ffc993}.chip .pin{width:23px;height:23px}.chip b{margin-left:auto;color:#ffdcac}
+.turn{margin-top:12px}.turn button{flex:1;font-size:17px;height:57px}#die{display:grid;place-items:center;background:#fff2df;color:#541934;border-radius:14px;width:57px;height:57px;font:42px/1 system-ui}#status{text-align:center;font-size:14px}dialog,#gate{background:#2b1826;color:#fff0de;border:1px solid #795163;width:min(94vw,410px);border-radius:24px;padding:22px;max-height:94dvh}dialog::backdrop{background:#100710e8;backdrop-filter:blur(12px)}label{display:block;margin:12px 0;color:#edd6df}select,input{margin-top:6px}dialog button,#gate button{width:100%;margin-top:7px}#card{width:min(96vw,720px);padding:14px;text-align:center}#picture{display:block;width:100%;height:min(86vw,calc(100dvh - 246px),600px);min-height:155px;object-fit:contain;margin:10px auto;border-radius:12px}#clock{font:600 26px system-ui;font-variant-numeric:tabular-nums}progress{width:100%;height:6px;accent-color:#ffc993;display:block;margin:8px 0}#card .row button{font-size:14px;padding:10px 6px}#card h2{font-size:24px;margin:2px 0}#mask{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#180f19;text-align:center}#mask button{width:auto}#mask[open]{display:grid;place-content:center}#finish{text-align:center}#tabs{display:flex;gap:6px}#notice{font-size:13px;text-align:center}#game{width:min(100%,510px)}
+@media(orientation:landscape) and (min-width:740px){#game{width:min(100%,970px);display:grid;grid-template-columns:min(85vh,53%) 1fr;gap:26px;align-items:center}#board{grid-area:1/1;width:100%}#card{width:min(96vw,960px)}#card[open]{display:grid;grid-template-columns:min(78dvh,55%) 1fr;align-items:center;gap:16px}#picture{height:min(78dvh,530px);margin:0}}
+@media(prefers-reduced-motion:reduce){#board .pin{transition:none}}
+</style></head><body>
+<section id="gate"><small>Game Pasutri · V2</small><h1>Ular <i>Tangga</i></h1><p id="note">Memeriksa akses…</p><form id="login" hidden><input type="email" id="email" placeholder="Email terdaftar" required aria-label="Email"><button class="primary">Masuk</button></form></section>
+<main id="game" hidden>
+<div id="board"><img id="map" alt="Papan ular tangga 1 sampai 100"></div>
+<section><header><div><small>Game Pasutri · V2</small><h1>Ular <i>Tangga</i></h1></div><div id="tabs"><button id="hide">Privasi</button><button id="opts">Atur</button></div></header>
+<div id="players"></div><p id="status" aria-live="polite">Lempar dadu untuk mulai.</p>
+<div class="turn"><output id="die">⚄</output><button class="primary" id="roll">Lempar dadu</button></div>
+<p id="notice"></p></section></main>
+<dialog id="setup"><small>Meja permainan</small><h2>Atur permainan</h2>
+<label>Jumlah pemain<select id="count"></select></label>
+<label>Gambar tantangan<select id="mode"><option value="original">Asli · sesuai nomor petak</option><option value="random">Acak · tanpa pengulangan</option></select></label>
+<label>Durasi per tantangan<select id="duration"></select></label>
+<p id="hint">Petak bergambar dengan kartu asli membuka tantangan. Simbol lain hanya penanda papan.</p>
+<button id="save" class="primary">Mulai bermain</button><button id="reset">Mulai ulang…</button><button id="back">Kembali</button>
+</dialog>
+<dialog id="confirm"><h2>Mulai dari petak 1?</h2><p>Posisi semua pemain di versi percobaan ini akan dihapus.</p><button id="yes" class="primary">Mulai ulang</button><button id="no">Batal</button></dialog>
+<dialog id="card"><img id="picture" alt="Gambar tantangan asli"><section><small id="cell"></small><h2 id="who"></h2><p id="error" hidden></p>
+<output id="clock"></output><progress id="bar"></progress>
+<button class="primary" id="start">Mulai</button>
+<div class="row"><button id="extra">+15 detik</button><button id="skip">Lewati</button><button id="cover">Privasi</button></div></section></dialog>
+<dialog id="mask"><small>Permainan dijeda</small><h2>Mode privasi</h2><button id="show" class="primary">Tampilkan kembali</button></dialog>
+<dialog id="finish"><small>✦ Petak 100 ✦</small><h2 id="winner"></h2><button class="primary" id="again">Main lagi</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const images=[4,7,10,12,16,19,24,28,30,33,36,39,43,46,50,54,56,60,63,66,69,73,76,79,82,85,89,91,94,97],unique=[4,7,10,12,16,19,24,28,30,33,36,39,43,46,50,54,56,63,66,69,73,79,89,94,97];
+const jumps={15:7,44:22,68:34,92:87,98:77,3:24,27:35,42:78,49:71,67:95};
+const colors=['#b82151','#184da3','#116347','#70289b','#b9490e','#13596a'];
+const asset=name=>'../'+name;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const key='snake-v2-preview:';
+let state,owner,busy=false,interval,endTime=0,loaded=false;
+function persist(){
+ try{localStorage.setItem(key+owner,JSON.stringify(state))}
+ catch{$('notice').textContent='Penyimpanan lokal tidak tersedia.'}
+}
+function pin(i){
+ const node=document.createElement('div');
+ node.className='pin'+(i===state.turn?' active':'');
+ node.style.setProperty('--color',colors[i]);node.textContent=i+1;return node;
+}
+function draw(){
+ $('board').querySelectorAll('.pin').forEach(node=>node.remove());
+ $('players').replaceChildren();
+ state.pos.forEach((n,i)=>{
+  const row=Math.floor((n-1)/10),col=(n-1)%10;
+  const group=state.pos.flatMap((x,j)=>x===n?[j]:[]),idx=group.indexOf(i);
+  const p=pin(i);
+  const cols=Math.min(group.length,3),rows=Math.ceil(group.length/3);
+  if(group.length>1){p.style.width=cols===3?'3.3%':'4.7%';p.style.borderWidth='1px';p.style.fontSize='10px'}
+  p.style.left=(5+10*(row%2?9-col:col)+(idx%cols-(cols-1)/2)*(cols===3?3.2:4.5))+'%';
+  p.style.top=(95-row*10+(Math.floor(idx/3)-(rows-1)/2)*4)+'%';
+  $('board').append(p);
+  const chip=document.createElement('div');chip.className='chip'+(i===state.turn?' active':'');
+  const b=document.createElement('b');b.textContent=n;
+  chip.append(pin(i),state.pos.length>3?'P'+(i+1):'Pemain '+(i+1),b);$('players').append(chip);
+ });
+ $('roll').textContent='Lempar dadu · P'+(state.turn+1);
+ $('roll').disabled=busy||!!state.card||state.won;$('opts').disabled=busy;
+ $('die').textContent=state.die?['⚀','⚁','⚂','⚃','⚄','⚅'][state.die-1]:'⚄';
+ $('status').textContent=state.message;
+}
+function config(){
+ $('count').value=state?state.pos.length:2;$('mode').value=state?state.mode:'original';
+ $('duration').value=state?state.duration:15;
+ $('save').textContent=state?'Simpan dan lanjut':'Mulai bermain';
+ $('reset').hidden=$('back').hidden=!state;$('setup').showModal();
+}
+function fresh(){
+ state={pos:Array(+$('count').value).fill(1),turn:0,duration:+$('duration').value,mode:$('mode').value,deck:[],won:false,card:null,message:'Pemain 1 mulai dulu. Target tepat di 100.'};
+ $('setup').close();persist();draw();
+}
+for(const n of [2,3,4,5,6])$('count').add(new Option(n+' pemain',n));
+for(const n of [10,15,20,25,30,45,60,120,180,240,300])$('duration').add(new Option(n+' detik',n));
+$('opts').onclick=config;
+$('save').onclick=()=>{
+ if(!state)return fresh();
+ if(+$('count').value!==state.pos.length)return $('confirm').showModal();
+ $('count').value=state.pos.length;state.duration=+$('duration').value;state.mode=$('mode').value;persist();$('setup').close();
+};
+$('back').onclick=()=>$('setup').close();
+$('reset').onclick=()=>$('confirm').showModal();
+$('yes').onclick=()=>{$('confirm').close();fresh()};
+$('no').onclick=()=>$('confirm').close();
+$('setup').oncancel=e=>{if(!state)e.preventDefault()};
+function pick(n){
+ if(state.mode==='original')return n;
+ if(!state.deck.length)state.deck=unique.slice();
+ return state.deck.splice(Math.floor(Math.random()*state.deck.length),1)[0];
+}
+function advance(){
+ state.turn=(state.turn+1)%state.pos.length;state.card=null;busy=false;persist();draw();
+}
+function win(){
+ $('winner').textContent='Pemain '+(state.turn+1)+' menang!';$('finish').showModal();
+}
+$('again').onclick=()=>{$('finish').close();$('count').value=state.pos.length;$('mode').value=state.mode;$('duration').value=state.duration;fresh()};
+$('finish').oncancel=e=>e.preventDefault();
+async function play(d){
+ if(busy||state.card||state.won)return;
+ busy=true;draw();
+ const i=state.turn,from=state.pos[i],to=from+d;
+ for(let k=0;k<6;k++){state.die=1+Math.floor(Math.random()*6);draw();await pause(75)}
+ state.die=d;draw();await pause(180);
+ if(to>100){state.message='P'+(i+1)+' perlu '+(100-from)+' untuk menang. Giliran berganti.';return advance()}
+ for(let n=from+1;n<=to;n++){state.pos[i]=n;draw();await pause(185)}
+ const dest=jumps[to]||to;
+ state.message='P'+(i+1)+'  ·  '+from+' → '+to+(dest===to?'':(dest>to?' naik ke ':' turun ke ')+dest);
+ if(dest!==to){await pause(350);state.pos[i]=dest;draw();await pause(350)}
+ busy=false;
+ if(dest===100){state.won=true;persist();draw();return win()}
+ if(images.includes(dest)){
+  state.card={number:pick(dest),left:state.duration,total:state.duration};persist();draw();openCard();
+ }else advance();
+}
+$('roll').onclick=()=>play(1+Math.floor(Math.random()*6));
+function displayTime(){
+ const c=state.card;
+ $('clock').textContent=Math.floor(c.left/60)+':'+String(c.left%60).padStart(2,'0');
+ $('bar').max=c.total;$('bar').value=c.left;
+}
+function stop(){
+ clearInterval(interval);endTime=0;$('start').textContent='Lanjutkan';persist();
+}
+function complete(skipped){
+ if(!state.card)return;
+ stop();$('card').close();$('picture').removeAttribute('src');
+ state.message='P'+(state.turn+1)+(skipped?' melewati tantangan.':' menyelesaikan tantangan.');advance();
+}
+function tick(){
+ if(!endTime)return;
+ const n=Math.max(0,Math.ceil((endTime-Date.now())/1000));
+ if(n!==state.card.left){state.card.left=n;displayTime();if(n)persist();else complete(false)}
+}
+function openCard(){
+ const c=state.card;loaded=false;
+ $('who').textContent='Pemain '+(state.turn+1);
+ $('cell').textContent='Petak '+state.pos[state.turn]+'  ·  Kartu '+c.number;
+ $('start').disabled=true;$('start').textContent='Memuat gambar…';$('error').hidden=true;
+ $('picture').onload=()=>{loaded=true;$('start').disabled=false;$('start').textContent=c.left===c.total?'Mulai':'Lanjutkan'};
+ $('picture').onerror=()=>{if(!state.card)return;$('error').hidden=false;$('error').textContent='Gambar belum termuat.';$('start').disabled=false;$('start').textContent='Coba lagi'};
+ $('picture').src=asset('no'+c.number+'.png');displayTime();
+ const masked=$('mask').open;
+ if(masked)$('mask').close();
+ if(!$('card').open)$('card').showModal();
+ if(masked)shield();
+}
+$('start').onclick=()=>{
+ if(!loaded)return openCard();
+ if(endTime)return stop();
+ endTime=Date.now()+state.card.left*1000;$('start').textContent='Jeda';interval=setInterval(tick,200);
+};
+$('extra').onclick=()=>{state.card.total+=15;state.card.left+=15;if(endTime)endTime+=15000;displayTime();persist()};
+$('skip').onclick=()=>complete(true);
+$('card').oncancel=e=>e.preventDefault();
+function shield(){
+ if(endTime)stop();
+ if(!$('mask').open)$('mask').showModal();
+}
+$('hide').onclick=$('cover').onclick=shield;
+$('show').onclick=()=>$('mask').close();
+$('mask').oncancel=e=>e.preventDefault();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state)shield()});
+function boot(id){
+ owner=id;$('gate').hidden=true;$('game').hidden=false;
+ $('map').src=asset('background.png');
+ try{state=JSON.parse(localStorage.getItem(key+id))}catch{}
+ if(!state)return config();
+ $('count').value=state.pos.length;$('mode').value=state.mode;$('duration').value=state.duration;
+ draw();if(state.card)openCard();else if(state.won)win();
+}
+
+// Keep preview credentials separate from the original game.
+const endpoint="https://script.google.com/macros/s/AKfycbw_u3ks0WEAs3h0CYymTF5K5wjWuVLQqWWvHJsTVg4IIxKYP1DhL68fm0wLBIMF0igp/exec";
+function request(params){
+ return new Promise((resolve,reject)=>{
+  const callback='snakePreview_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+  const script=document.createElement('script');
+  const cleanup=()=>{clearTimeout(timeout);delete window[callback];script.remove()};
+  const fail=()=>{cleanup();reject(new Error('Koneksi gagal. Silakan coba lagi.'))};
+  const timeout=setTimeout(fail,18000);
+  window[callback]=data=>{cleanup();resolve(data)};
+  script.onerror=fail;
+  script.src=endpoint+'?'+new URLSearchParams({...params,callback,t:Date.now()});
+  document.body.append(script);
+ });
+}
+function promptLogin(message){
+ $('note').textContent=message;$('login').hidden=false;
+}
+let checking=false;
+async function verify(email,session){
+ if(checking)return;
+ checking=true;
+ try{
+  const result=await request({action:'check',email,session_id:session});
+  if(!result.ok){
+   sessionStorage.removeItem(key+'session');
+   if(owner){location.reload();return}
+   return promptLogin(result.message||'Masuk kembali untuk melanjutkan.');
+  }
+  if(!owner){
+   boot(email);
+   setInterval(()=>verify(email,session),30000);
+  }else $('notice').textContent='';
+ }catch(e){
+  if(owner)$('notice').textContent='Koneksi terputus. Memeriksa kembali sebentar lagi.';
+  else promptLogin('Gagal memeriksa akses. Silakan coba lagi.');
+ }finally{checking=false}
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();$('login').hidden=true;$('note').textContent='Memeriksa email…';
+ try{
+  const email=$('email').value.trim().toLowerCase();
+  const result=await request({action:'login',email});
+  if(!result.ok||!result.session_id)return promptLogin(result.message||'Email belum terdaftar.');
+  const pair=[result.email||email,result.session_id];
+  sessionStorage.setItem(key+'session',JSON.stringify(pair));await verify(...pair);
+ }catch(e){promptLogin('Login gagal. Periksa koneksi dan coba lagi.')}
+};
+const credentials=JSON.parse(sessionStorage.getItem(key+'session')||'null');
+if(credentials)verify(...credentials);
+else promptLogin('Masuk dengan email terdaftar untuk mencoba versi baru.');
+</script></body></html>
